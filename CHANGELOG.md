@@ -12,7 +12,6 @@ comes with a new major version.
   - certifi from 2026.10.23 to 2026.11.20
   - yt-dlp from 2026.10.26 to 2026.11.23
   - charset-normalizer from 3.5.2 to 3.5.3
-- Updated dependencies:
   - linuxserver/baseimage-alpine from `9c6e385` to `9422d2b`
 
 ## [3.4.5] - 2026-11-27
