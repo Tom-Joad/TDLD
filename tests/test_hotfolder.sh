@@ -51,16 +51,22 @@ absent() { [[ ! -e $1 ]]; }
 present() { [[ -e $1 ]]; }
 # shellcheck disable=SC2317,SC2329 # called through check
 once() { [[ $(grep -c -- "$1" "$CASE/log") == 1 ]]; }
+wait_for() { # file, seconds
+    local i
+    for (( i = 0; i < $2 * 10; i++ )); do [[ -e $1 ]] && return; sleep 0.1; done
+}
 
 # 1. A copy that keeps the source's old mtime and is still growing.
+# watch.sh compares whole seconds, so a file counts as settled after a little
+# more than SETTLE - 1 seconds; the steps below keep well inside that.
 new_case growing
 echo a > "$CASE/in/clip.mp4"; touch -d '2 days ago' "$CASE/in/clip.mp4"
-start_watch
+SETTLE=6 start_watch
 sleep 2.5
 echo more >> "$CASE/in/clip.mp4"; touch -d '2 days ago' "$CASE/in/clip.mp4"
 sleep 2
 check "old mtime, size changed: not converted yet" absent "$CASE/out/clip.mp4.mp3"
-sleep 6
+wait_for "$CASE/done/clip.mp4" 15
 stop_watch
 check "settled file is converted" present "$CASE/out/clip.mp4.mp3"
 check "settled file is moved to processed" present "$CASE/done/clip.mp4"
