@@ -137,8 +137,19 @@ services:
       - /path/to/tdld/config:/config
       - /path/to/downloads:/downloads
       - /path/to/hotfolder:/hotfolder #optional
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     restart: unless-stopped
 ```
+
+The repository's [`docker-compose.yml`](docker-compose.yml) does the same with variables you can set in a
+`.env` file next to it: copy [`.env.example`](.env.example) and adjust `TDLD_PORT`, `DOWNLOADS_PATH`,
+`HOTFOLDER_PATH` and `TDLD_ALLOWED_HOSTS`.
 
 ### docker cli
 

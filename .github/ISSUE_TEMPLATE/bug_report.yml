@@ -6,7 +6,9 @@ body:
     attributes:
       value: |
         **Never post the content of your `cookies.txt`.** It logs in to your
-        YouTube account, and an issue is public.
+        YouTube account, and an issue is public. Also leave out tokens, webhook
+        URLs, private or unlisted playlist and channel URLs from your lists, and
+        file names or paths from your own downloads.
   - type: input
     id: version
     attributes:
@@ -34,10 +36,10 @@ body:
       label: Log lines
       description: |
         The `starting` line at the top of the log (version and settings) and
-        the lines around the problem, redacted.
+        the lines around the problem. Redact URLs, file names and paths first.
       render: text
   - type: textarea
     id: setup
     attributes:
       label: Setup
-      description: How you run it (Unraid, Synology, docker compose), PUID/PGID/UMASK and the settings you changed.
+      description: How you run it (Unraid, Synology, docker compose), PUID/PGID/UMASK and the settings you changed (no personal data).
