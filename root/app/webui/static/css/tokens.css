@@ -1,5 +1,5 @@
 /* Tom Joad Media design tokens.
-   Snapshot of the design system's generated tokens.css, taken 2026-10-04 (version 15).
+   Snapshot of the design system's generated tokens.css, taken 2026-12-03 (version 39).
    Do not edit by hand: replace it with a fresh copy from the design system. */
 :root, [data-theme="paper"] {
   --ink: #16130d; /* The hard ink. Ground of the dark sections and the footer; also text-strong on paper. Carries paper-bright, paper-dim and paper-faint. */
@@ -11,7 +11,7 @@
   --umber: #3a352b; /* Body copy on paper — hero lead, post body, about text. */
   --bark: #2e271c; /* Raised panel on an ink ground; the secondary button fill. Carries paper-bright. */
   --paper-2: #efe9df; /* Recessed panel on paper. From the brand manual — the live homepage does not use it. */
-  --pitch: #0f0d09; /* Deepest ground, behind a paper panel lifted by shadow-desk. From the brand manual — the live homepage does not use it. */
+  --pitch: #0f0d09; /* Deepest ground, behind a paper panel lifted by shadow-desk. On the homepage it stands behind the about page's photograph on ink. */
   --paper-bright: #f3f1ea; /* Primary text on ink and on a photograph; also the lightbox control fill. */
   --paper-dim: #cfcabd; /* Secondary copy on ink — the showreel lead, lightbox EXIF. */
   --paper-faint: #b2ab9d; /* Metadata on ink: series row dates. Small sizes only where 4.5:1 is not required. */
@@ -269,8 +269,6 @@
   font-weight: 400;
   letter-spacing: 0;
 }
-/* Local addition: the -latin-ext faces (Polish, Turkish, other Latin-script languages).
-   Keep them when refreshing this file. Ranges are Google Fonts' own. */
 @font-face {
   font-family: "Anton";
   src: url("fonts/Anton-Regular-latin.woff2") format("woff2");

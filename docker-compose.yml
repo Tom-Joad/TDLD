@@ -14,6 +14,13 @@ services:
       # (tower) and *.local, *.lan, *.home.arpa and *.internal. Other host
       # names, e.g. behind a reverse proxy, go here (comma-separated).
       TDLD_ALLOWED_HOSTS: ${TDLD_ALLOWED_HOSTS:-}
+      # Empty means the image's own default (see the README).
+      SLEEP_INTERVAL: ${SLEEP_INTERVAL:-}
+      AUTO_UPDATE_YTDLP: ${AUTO_UPDATE_YTDLP:-}
+      SETTLE_SECONDS: ${SETTLE_SECONDS:-}
+      HOTFOLDER_IN: ${HOTFOLDER_IN:-}
+      HOTFOLDER_OUT: ${HOTFOLDER_OUT:-}
+      HOTFOLDER_PROCESSED: ${HOTFOLDER_PROCESSED:-}
     ports:
       # The web UI has no login: keep it on the local network.
       - "${TDLD_PORT:-8083}:8083"
