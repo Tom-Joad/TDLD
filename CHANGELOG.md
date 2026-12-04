@@ -5,6 +5,18 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [Unreleased]
+
+### Changed
+- Dependabot waits 7 days after a release before it proposes it and opens
+  one grouped pull request per ecosystem.
+- The Trivy scan runs in a job of its own with read-only access and a pinned
+  Trivy version; a manual run on `main` publishes `sha-<commit>` and no
+  longer `latest`, which comes with release tags only.
+- `.env.example` and `docker-compose.yml` offer `SLEEP_INTERVAL`, `AUTO_UPDATE_YTDLP`,
+  `SETTLE_SECONDS` and the three `HOTFOLDER_*` folders.
+- Web UI: design tokens updated to the current design system (no visible change).
+
 ## [3.4.8] - 2026-12-03
 
 ### Security
