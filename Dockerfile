@@ -24,6 +24,10 @@ ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
 ENV PYTHONUNBUFFERED=1 \
     TDLD_VERSION=${VERSION:-unknown}
 
+# pip also runs in the container (AUTO_UPDATE_YTDLP), so this is an ENV, not an
+# ARG: no update ping from pip at build time or at start.
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+
 # Unlike other images, pip stays and yt-dlp lives in the system Python, not in
 # a /lsiopy venv: AUTO_UPDATE_YTDLP updates yt-dlp with pip at container
 # start, which a removed pip couldn't do.
