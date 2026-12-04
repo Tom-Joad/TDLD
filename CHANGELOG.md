@@ -5,7 +5,7 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
-## [Unreleased]
+## [3.4.9] - 2026-12-04
 
 ### Changed
 - Dependabot waits 7 days after a release before it proposes it and opens
@@ -395,6 +395,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.4.9]: https://github.com/Tom-Joad/TDLD/compare/v3.4.8...v3.4.9
 [3.4.8]: https://github.com/Tom-Joad/TDLD/compare/v3.4.7...v3.4.8
 [3.4.7]: https://github.com/Tom-Joad/TDLD/compare/v3.4.6...v3.4.7
 [3.4.6]: https://github.com/Tom-Joad/TDLD/compare/v3.4.5...v3.4.6
