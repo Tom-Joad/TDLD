@@ -13,8 +13,8 @@ comes with a new major version.
 - The Trivy scan runs in a job of its own with read-only access and a pinned
   Trivy version; a manual run on `main` publishes `sha-<commit>` and no
   longer `latest`, which comes with release tags only.
-- `.env.example` and `docker-compose.yml` offer `SLEEP_INTERVAL`, `AUTO_UPDATE_YTDLP`,
-  `SETTLE_SECONDS` and the three `HOTFOLDER_*` folders.
+- `.env.example` and `docker-compose.yml` offer `SLEEP_INTERVAL`,
+  `AUTO_UPDATE_YTDLP`, `SETTLE_SECONDS` and the three `HOTFOLDER_*` folders.
 - Web UI: design tokens updated to the current design system (no visible change).
 
 ## [3.4.8] - 2026-12-03
