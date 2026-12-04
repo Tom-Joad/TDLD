@@ -8,6 +8,8 @@ comes with a new major version.
 ## [Unreleased]
 
 ### Changed
+- The container image no longer lets pip check for a newer pip version, during
+  the build or when `AUTO_UPDATE_YTDLP` runs pip at start (no update ping).
 - Dependabot waits 7 days after a release before it proposes it and opens
   one grouped pull request per ecosystem.
 - The Trivy scan runs in a job of its own with read-only access and a pinned
