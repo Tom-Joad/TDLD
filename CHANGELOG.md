@@ -5,6 +5,11 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [Unreleased]
+
+### Docs
+- Plainer wording in the README.
+
 ## [3.4.9] - 2026-12-04
 
 ### Changed

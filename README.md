@@ -58,10 +58,10 @@ one of them needs a one-time manual step from you:
   challenges and generate PO tokens itself. Nothing to configure.
 * **Cookies (manual, and the important one):** every `*.config` file references
   `/config/ytdlpconfig/cookies.txt`. On first start a placeholder (comment-only) file is
-  created there so `yt-dlp` doesn't error out, but it contains no actual cookies yet. To actually
-  get past bot-detection, export cookies from a browser that's logged into YouTube — e.g. with the
+  created there so `yt-dlp` doesn't error out, but it contains no cookies yet. To get past
+  bot detection, export cookies from a browser that's logged into YouTube (e.g. with the
   ["Get cookies.txt LOCALLY"](https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc)
-  extension — and overwrite `/config/ytdlpconfig/cookies.txt` with the exported file.
+  extension) and overwrite `/config/ytdlpconfig/cookies.txt` with the exported file.
   Re-export it whenever YouTube invalidates the session (you'll see the bot-detection error return).
 
 ## Web UI
