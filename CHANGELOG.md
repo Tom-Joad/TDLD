@@ -5,7 +5,7 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
-## [Unreleased]
+## [3.4.10] - 2026-12-06
 
 ### Docs
 - Plainer wording in the README.
@@ -402,6 +402,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.4.10]: https://github.com/Tom-Joad/TDLD/compare/v3.4.9...v3.4.10
 [3.4.9]: https://github.com/Tom-Joad/TDLD/compare/v3.4.8...v3.4.9
 [3.4.8]: https://github.com/Tom-Joad/TDLD/compare/v3.4.7...v3.4.8
 [3.4.7]: https://github.com/Tom-Joad/TDLD/compare/v3.4.6...v3.4.7
