@@ -5,6 +5,12 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [3.4.11] - 2026-12-09
+
+### Security
+- Security updates of the distribution packages, picked up by rebuilding the image:
+  - `sqlite-libs` 3.54.1-r0 (CVE-2026-119373, CVE-2026-119374, CVE-2026-119379)
+
 ## [3.4.10] - 2026-12-06
 
 ### Docs
@@ -402,6 +408,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.4.11]: https://github.com/Tom-Joad/TDLD/compare/v3.4.10...v3.4.11
 [3.4.10]: https://github.com/Tom-Joad/TDLD/compare/v3.4.9...v3.4.10
 [3.4.9]: https://github.com/Tom-Joad/TDLD/compare/v3.4.8...v3.4.9
 [3.4.8]: https://github.com/Tom-Joad/TDLD/compare/v3.4.7...v3.4.8
