@@ -63,6 +63,8 @@ done
 for p in ytdl.sh server.py watch.sh; do
     check docker exec "$NAME" pgrep -u "$PUID" -f "$p"
 done
+# Every Python process (yt-dlp too) loads the lookup fallback for musl.
+check docker exec "$NAME" python3 -c 'import socket, tdld_dns; assert socket.getaddrinfo is tdld_dns.getaddrinfo'
 # The web UI: requests from other sites are refused, a value that isn't a
 # web address never reaches yt-dlp (it would be read as an option).
 post() { docker exec "$NAME" curl -s -o /dev/null -w '%{http_code} %{redirect_url}' -X POST "$@"; }

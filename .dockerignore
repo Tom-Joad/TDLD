@@ -13,5 +13,5 @@ README.md
 LICENSE
 SECURITY.md
 CHANGELOG.md
-__pycache__/
-*.pyc
+**/__pycache__/
+**/*.pyc
