@@ -5,6 +5,15 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [3.4.12] - 2026-12-10
+
+### Security
+- Security updates of the distribution packages, picked up by rebuilding the image:
+  - `pyc` 3.14.11-r0 (CVE-2026-115791)
+  - `python3-pyc` 3.14.11-r0 (CVE-2026-115791)
+  - `python3-pycache-pyc0` 3.14.11-r0 (CVE-2026-115791)
+  - `python3` 3.14.11-r0 (CVE-2026-115791)
+
 ## [3.4.11] - 2026-12-09
 
 ### Security
@@ -408,6 +417,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.4.12]: https://github.com/Tom-Joad/TDLD/compare/v3.4.11...v3.4.12
 [3.4.11]: https://github.com/Tom-Joad/TDLD/compare/v3.4.10...v3.4.11
 [3.4.10]: https://github.com/Tom-Joad/TDLD/compare/v3.4.9...v3.4.10
 [3.4.9]: https://github.com/Tom-Joad/TDLD/compare/v3.4.8...v3.4.9
