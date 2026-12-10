@@ -5,6 +5,15 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [Unreleased]
+
+### Fixed
+- yt-dlp reaches download addresses with local names whose DNS server answers
+  NXDOMAIN for the IPv6 address, as a Cloudflare Gateway override with only
+  an IPv4 address does. The image's C library (musl) failed the whole lookup
+  with `Name does not resolve`; every Python process of the image now retries
+  it for IPv4 and IPv6 alone.
+
 ## [3.4.12] - 2026-12-10
 
 ### Security
@@ -417,6 +426,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[Unreleased]: https://github.com/Tom-Joad/TDLD/compare/v3.4.12...HEAD
 [3.4.12]: https://github.com/Tom-Joad/TDLD/compare/v3.4.11...v3.4.12
 [3.4.11]: https://github.com/Tom-Joad/TDLD/compare/v3.4.10...v3.4.11
 [3.4.10]: https://github.com/Tom-Joad/TDLD/compare/v3.4.9...v3.4.10

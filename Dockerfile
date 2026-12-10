@@ -58,10 +58,15 @@ RUN \
  && rm /tmp/requirements.txt
 
 # s6 services (init-tdld-config, svc-ytdl, svc-webui, svc-hotfolder), the
-# web UI and hotfolder scripts, and the defaults copied to /config.
+# web UI and hotfolder scripts, and the defaults copied to /config. tdld_dns
+# goes into the system site-packages, so every Python process (yt-dlp too)
+# loads it at start.
 COPY root/ /
 RUN \
  chmod +x /etc/s6-overlay/s6-rc.d/*/run /defaults/ytdl.sh /app/hotfolder/watch.sh \
+ && mv /usr/local/lib/tdld/python/tdld_dns.py /usr/local/lib/tdld/python/tdld_dns.pth \
+	"$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')" \
+ && rmdir /usr/local/lib/tdld/python /usr/local/lib/tdld \
  && mkdir -p /config /downloads /hotfolder \
  && printf 'TDLD version: %s\nBuild-date: %s\n' "${VERSION:-unknown}" "${BUILD_DATE:-unknown}" > /build_version
 
