@@ -66,7 +66,7 @@ RUN \
  chmod +x /etc/s6-overlay/s6-rc.d/*/run /defaults/ytdl.sh /app/hotfolder/watch.sh \
  && mv /usr/local/lib/tdld/python/tdld_dns.py /usr/local/lib/tdld/python/tdld_dns.pth \
 	"$(python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))')" \
- && rmdir /usr/local/lib/tdld/python /usr/local/lib/tdld \
+ && rm -rf /usr/local/lib/tdld \
  && mkdir -p /config /downloads /hotfolder \
  && printf 'TDLD version: %s\nBuild-date: %s\n' "${VERSION:-unknown}" "${BUILD_DATE:-unknown}" > /build_version
 
