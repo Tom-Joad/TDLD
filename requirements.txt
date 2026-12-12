@@ -6,7 +6,7 @@ yt-dlp[default]==2026.11.23
 brotli==1.2.1  # via yt-dlp
 certifi==2026.11.20  # via requests, yt-dlp
 charset-normalizer==3.5.3  # via requests
-idna==3.20  # via requests
+idna==3.21  # via requests
 mutagen==1.48.1  # via yt-dlp
 pycryptodomex==3.24.2  # via yt-dlp
 requests==2.34.2  # via yt-dlp
