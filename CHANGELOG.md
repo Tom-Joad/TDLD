@@ -5,6 +5,13 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [3.4.14] - 2026-12-12
+
+### Changed
+- Updated dependencies:
+  - idna from 3.20 to 3.21
+  - linuxserver/baseimage-alpine from 3.24 to 3.25 in the docker group across 1 directory
+
 ## [3.4.13] - 2026-12-10
 
 ### Fixed
@@ -426,6 +433,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.4.14]: https://github.com/Tom-Joad/TDLD/compare/v3.4.13...v3.4.14
 [3.4.13]: https://github.com/Tom-Joad/TDLD/compare/v3.4.12...v3.4.13
 [3.4.12]: https://github.com/Tom-Joad/TDLD/compare/v3.4.11...v3.4.12
 [3.4.11]: https://github.com/Tom-Joad/TDLD/compare/v3.4.10...v3.4.11
