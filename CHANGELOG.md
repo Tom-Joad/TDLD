@@ -5,6 +5,14 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [Unreleased]
+
+### Changed
+- The services are defined in `/etc/s6-overlay/user-bundles.d`, where the
+  linuxserver.io base image on Alpine 3.25 reads them. In the old place
+  (`s6-rc.d/user`) the base image skipped its own list of start-up steps
+  and no longer logged `[ls.io-init] done.`
+
 ## [3.4.14] - 2026-12-12
 
 ### Changed
@@ -433,6 +441,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[Unreleased]: https://github.com/Tom-Joad/TDLD/compare/v3.4.14...HEAD
 [3.4.14]: https://github.com/Tom-Joad/TDLD/compare/v3.4.13...v3.4.14
 [3.4.13]: https://github.com/Tom-Joad/TDLD/compare/v3.4.12...v3.4.13
 [3.4.12]: https://github.com/Tom-Joad/TDLD/compare/v3.4.11...v3.4.12
