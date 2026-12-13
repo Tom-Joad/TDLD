@@ -5,7 +5,7 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
-## [Unreleased]
+## [3.4.15] - 2026-12-13
 
 ### Changed
 - The services are defined in `/etc/s6-overlay/user-bundles.d`, where the
@@ -441,7 +441,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
-[Unreleased]: https://github.com/Tom-Joad/TDLD/compare/v3.4.14...HEAD
+[3.4.15]: https://github.com/Tom-Joad/TDLD/compare/v3.4.14...v3.4.15
 [3.4.14]: https://github.com/Tom-Joad/TDLD/compare/v3.4.13...v3.4.14
 [3.4.13]: https://github.com/Tom-Joad/TDLD/compare/v3.4.12...v3.4.13
 [3.4.12]: https://github.com/Tom-Joad/TDLD/compare/v3.4.11...v3.4.12
