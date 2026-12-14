@@ -55,7 +55,7 @@ YouTube increasingly blocks unauthenticated download requests with errors like
 one of them needs a one-time manual step from you:
 
 * **JS runtime (automatic):** the image includes `quickjs` so `yt-dlp` can solve YouTube's JS
-  challenges and generate PO tokens itself. Nothing to configure.
+  challenges and generate PO tokens itself; there is nothing to configure.
 * **Cookies (manual, and the important one):** every `*.config` file references
   `/config/ytdlpconfig/cookies.txt`. On first start a placeholder (comment-only) file is
   created there so `yt-dlp` doesn't error out, but it contains no cookies yet. To get past
