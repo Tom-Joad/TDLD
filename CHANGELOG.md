@@ -5,6 +5,12 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [3.4.16] - 2026-12-16
+
+### Security
+- Security updates of the distribution packages, picked up by rebuilding the image:
+  - `libcurl` 8.24.0-r0 (CVE-2026-111480, CVE-2026-111481, CVE-2026-111484, CVE-2026-111878, CVE-2026-111950, CVE-2026-111951, CVE-2026-111952, CVE-2026-111954, CVE-2026-124333, CVE-2026-124334, CVE-2026-125700, CVE-2026-125701)
+
 ## [3.4.15] - 2026-12-13
 
 ### Changed
@@ -441,6 +447,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.4.16]: https://github.com/Tom-Joad/TDLD/compare/v3.4.15...v3.4.16
 [3.4.15]: https://github.com/Tom-Joad/TDLD/compare/v3.4.14...v3.4.15
 [3.4.14]: https://github.com/Tom-Joad/TDLD/compare/v3.4.13...v3.4.14
 [3.4.13]: https://github.com/Tom-Joad/TDLD/compare/v3.4.12...v3.4.13
