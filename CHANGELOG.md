@@ -5,6 +5,14 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [3.4.18] - 2026-12-18
+
+### Security
+- Security updates of the distribution packages, picked up by rebuilding the image:
+  - `busybox-binsh` 1.38.0-r12 (CVE-2026-124747)
+  - `busybox` 1.38.0-r13 (CVE-2025-60876, CVE-2026-124747, CVE-2026-38755)
+  - `ssl_client` 1.38.0-r12 (CVE-2026-124747)
+
 ## [3.4.17] - 2026-12-17
 
 ### Security
@@ -454,6 +462,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.4.18]: https://github.com/Tom-Joad/TDLD/compare/v3.4.17...v3.4.18
 [3.4.17]: https://github.com/Tom-Joad/TDLD/compare/v3.4.16...v3.4.17
 [3.4.16]: https://github.com/Tom-Joad/TDLD/compare/v3.4.15...v3.4.16
 [3.4.15]: https://github.com/Tom-Joad/TDLD/compare/v3.4.14...v3.4.15
