@@ -501,6 +501,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.5.0]: https://github.com/Tom-Joad/TDLD/compare/v3.4.19...v3.5.0
 [3.4.19]: https://github.com/Tom-Joad/TDLD/compare/v3.4.18...v3.4.19
 [3.4.18]: https://github.com/Tom-Joad/TDLD/compare/v3.4.17...v3.4.18
 [3.4.17]: https://github.com/Tom-Joad/TDLD/compare/v3.4.16...v3.4.17
