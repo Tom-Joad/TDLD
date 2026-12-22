@@ -14,7 +14,7 @@ PUID=$(id -u); PGID=$(id -g)
 
 # shellcheck disable=SC2317,SC2329 # called by the trap below (code differs by shellcheck version)
 cleanup() {
-    docker rm -f "$NAME" "$NAME-bad" "$NAME-link" "$NAME-mode" >/dev/null 2>&1 || true
+    docker rm -f "$NAME" "$NAME-bad" "$NAME-link" "$NAME-mode" "$NAME-legacy" >/dev/null 2>&1 || true
     # Some files are written as root; remove them through a container.
     docker run --rm --entrypoint sh -v "$DIR:/w" "$IMAGE" -c 'rm -rf /w/*' >/dev/null 2>&1 || true
     rm -rf "$DIR"
@@ -207,6 +207,28 @@ for want in "/downloads:$PUID 775" "/hotfolder:12345 750" "/hotfolder/input:$PUI
     got=$(docker exec "$NAME-mode" stat -c '%u %a' "$path")
     if [[ $got == "$expected" ]]; then echo "ok: $path has owner and mode $got"; else echo "FAILED: $path has '$got', not '$expected'"; fail=1; fi
 done
+
+# A migration from 1.x that was cut off after the first list is done again
+# from the start; a finished one never touches the lists again.
+OLDDIR=$(mktemp -d -p "$DIR")
+mkdir -p "$OLDDIR/config/lists" "$OLDDIR/data/config/lists" "$OLDDIR/data/config/ytdlpconfig" "$OLDDIR/data/archives"
+echo 'https://example.com/old' | tee "$OLDDIR/data/config/lists/channels.list" > "$OLDDIR/data/config/lists/playlists.list"
+echo 'youtube abc' > "$OLDDIR/data/archives/channels.archive"
+echo 'https://example.com/old' > "$OLDDIR/config/lists/channels.list"
+touch "$OLDDIR/config/.migrating"
+docker run -d --name "$NAME-legacy" -e PUID="$PUID" -e PGID="$PGID" \
+    -v "$OLDDIR/config:/config" -v "$OLDDIR/data:/app/data" "$IMAGE" >/dev/null
+wait_for 60 healthy "$NAME-legacy" || true
+if grep -q old "$OLDDIR/config/lists/playlists.list" && grep -q abc "$OLDDIR/config/archives/channels.archive" \
+    && [[ ! -e $OLDDIR/config/.migrating ]]; then
+    echo "ok: an interrupted migration is completed"
+else
+    echo "FAILED: an interrupted migration is not completed"; fail=1
+fi
+docker exec --user abc "$NAME-legacy" sh -c 'echo https://example.com/new > /config/lists/channels.list'
+docker restart "$NAME-legacy" >/dev/null
+wait_for 60 healthy "$NAME-legacy" || true
+if grep -q new "$OLDDIR/config/lists/channels.list"; then echo "ok: a finished migration is not repeated"; else echo "FAILED: the migration ran again"; fail=1; fi
 
 if docker logs "$NAME" 2>&1 | grep -E 'Permission denied|No such file|fatal'; then
     echo "FAILED: errors in the log"; fail=1

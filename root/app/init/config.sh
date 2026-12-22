@@ -19,9 +19,14 @@ mkdir -p /config/locks /config/lists /config/ytdlpconfig /config/archives /confi
 
 # Up to 1.x everything lived in /app/data. If that is still mounted and
 # /config is new, take over the lists, the yt-dlp configs (with their paths
-# rewritten) and the download archives, so nothing is downloaded twice.
-if [[ -d ${LEGACY}/config/lists && ! -f /config/lists/channels.list ]]; then
+# rewritten) and the download archives, so nothing is downloaded twice. The
+# marker is there while this runs: a start that was cut off half way does it
+# again, instead of taking the lists that are already there for a finished
+# migration and downloading everything anew without the archives.
+MIGRATING=/config/.migrating
+if [[ -d ${LEGACY}/config/lists && ( ! -f /config/lists/channels.list || -f ${MIGRATING} ) ]]; then
     log init "migrating ${LEGACY} to /config"
+    touch "${MIGRATING}"
     cp -R "${LEGACY}/config/lists/." /config/lists/
     if [[ -d ${LEGACY}/archives ]]; then
         cp -R "${LEGACY}/archives/." /config/archives/
@@ -44,6 +49,7 @@ if [[ -d ${LEGACY}/config/lists && ! -f /config/lists/channels.list ]]; then
     # The old image made everything world-writable (777).
     find /config/lists /config/archives /config/ytdlpconfig -type f -exec chmod 644 {} +
 fi
+rm -f "${MIGRATING}"
 
 for name in "${LISTS[@]}"; do
     if [[ ! -f /config/lists/${name}.list ]]; then
