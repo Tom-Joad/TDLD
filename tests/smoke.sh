@@ -191,16 +191,18 @@ fi
 # A data folder Docker created (root-owned) is handed to abc with the mode
 # UMASK asks for, so the group can delete what the app saves; one that
 # belongs to someone else keeps its owner and its mode. The hotfolder
-# subfolders the init step creates itself get the mode as well.
+# subfolders get the mode as well, whether the init step creates them or
+# Docker did (output, mapped on its own here).
 MODEDIR=$(mktemp -d -p "$DIR")
-mkdir "$MODEDIR/config" "$MODEDIR/downloads" "$MODEDIR/hotfolder"
+mkdir "$MODEDIR/config" "$MODEDIR/downloads" "$MODEDIR/hotfolder" "$MODEDIR/output"
 docker run --rm -v "$MODEDIR:/d" --entrypoint sh "$IMAGE" -c \
-    'chown 0:0 /d/downloads && chmod 755 /d/downloads && chown 12345:12345 /d/hotfolder && chmod 750 /d/hotfolder'
+    'chown 0:0 /d/downloads /d/output && chmod 755 /d/downloads /d/output && chown 12345:12345 /d/hotfolder && chmod 750 /d/hotfolder'
 docker run -d --name "$NAME-mode" -e PUID="$PUID" -e PGID="$PGID" -e UMASK=002 \
     -v "$MODEDIR/config:/config" -v "$MODEDIR/downloads:/downloads" -v "$MODEDIR/hotfolder:/hotfolder" \
+    -v "$MODEDIR/output:/hotfolder/output" \
     "$IMAGE" >/dev/null
 wait_for 60 healthy "$NAME-mode" || true
-for want in "/downloads:$PUID 775" "/hotfolder:12345 750" "/hotfolder/input:$PUID 775"; do
+for want in "/downloads:$PUID 775" "/hotfolder:12345 750" "/hotfolder/input:$PUID 775" "/hotfolder/output:$PUID 775"; do
     path=${want%%:*}; expected=${want#*:}
     got=$(docker exec "$NAME-mode" stat -c '%u %a' "$path")
     if [[ $got == "$expected" ]]; then echo "ok: $path has owner and mode $got"; else echo "FAILED: $path has '$got', not '$expected'"; fail=1; fi

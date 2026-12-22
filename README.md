@@ -225,9 +225,10 @@ $ id youruser
 uid=1000(youruser) gid=1000(youruser) groups=1000(youruser)
 ```
 
-`/config` is handed to that user on every start. `/downloads` and `/hotfolder` are only taken
-over when Docker created them (they belong to root), and then get the mode `UMASK` asks for
-(`775` with `UMASK=002`); folders that already belong to someone else keep their owner and mode.
+`/config` is handed to that user on every start. `/downloads`, `/hotfolder` and the three
+hotfolder folders are only taken over when Docker created them (they belong to root), and then
+get the mode `UMASK` asks for (`775` with `UMASK=002`); folders that already belong to someone
+else keep their owner and mode.
 
 ## Upgrading
 

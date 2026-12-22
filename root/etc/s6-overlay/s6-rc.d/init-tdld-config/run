@@ -94,6 +94,10 @@ if [[ -z ${LSIO_NON_ROOT_USER:-} ]]; then
         if [[ ! -d ${dir} ]]; then
             mkdir -p "${dir}"
             handover "${dir}"
+        elif [[ $(stat -c %u "${dir}") == 0 ]]; then
+            # Mapped on its own, so Docker created it. A share that refuses
+            # the change is no reason to stop the downloads.
+            handover "${dir}" || log_warn init "could not hand ${dir} to PUID/PGID"
         fi
     done
 else
