@@ -236,6 +236,20 @@ else keep their owner and mode.
 
 ## Upgrading
 
+### yt-dlp configs of an existing installation
+
+The configs in `/config/ytdlpconfig` are yours and are never replaced, so changes to the
+[defaults](root/defaults/ytdlpconfig) only reach new installations. To take these over, edit the
+files by hand; they apply from the next run on:
+
+* `channels.config` and `playlists.config`: replace `--all-subs` with
+  `--sub-langs "all,-live_chat"`. Otherwise the whole chat of a past livestream is downloaded as a
+  subtitle, which can take longer than the video.
+* All three, in the `--output` line: `%(title).120B` instead of `%(title)s` and `%(uploader).50B`
+  instead of `%(uploader)s` in the file name, `%(uploader).200B` or `%(playlist).200B` for the
+  folder. This shortens names to that many bytes. Without it, long Japanese, Chinese or Korean
+  titles exceed the 255 bytes a file name may have, and the video is never downloaded.
+
 ### From 2.x
 
 3.0 only answers to host names a web site can't take over (see [Web UI](#web-ui)). Opening it by

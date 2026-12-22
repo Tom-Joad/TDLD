@@ -97,6 +97,18 @@ if docker exec "$NAME" curl -s http://127.0.0.1:8083/ | grep -q 'Download runnin
 else
     echo "FAILED: the page doesn't show the running download"; fail=1
 fi
+# The default configs keep the longest title and channel name YouTube allows
+# (100 characters, 3 bytes each in Japanese) within the 255 bytes of a file
+# name, with room for what yt-dlp appends while it downloads.
+info=$(python3 -c 'import json; print(json.dumps(dict(id="abcdefghijk", ext="mp4", url="http://127.0.0.1/v",
+    title="\u6f22" * 100, uploader="\u8a9e" * 100, playlist="\u6b4c" * 150, upload_date="20260101",
+    extractor="x", extractor_key="X", webpage_url="http://127.0.0.1/v")))')
+for profile in audioonly channels playlists; do
+    path=$(docker exec -i --user abc "$NAME" yt-dlp --config-locations "/config/ytdlpconfig/$profile.config" --batch-file /dev/null \
+        --no-check-formats --quiet --simulate --print filename --load-info-json - 2>/dev/null <<<"$info") || true
+    longest=$(python3 -c 'import sys; print(max(len(p.encode()) for p in sys.argv[1].split("/")))' "$path")
+    if [[ $path == *abcdefghijk* ]] && (( longest <= 220 )); then echo "ok: $profile: long names fit"; else echo "FAILED: $profile: long name: $longest bytes ($path)"; fail=1; fi
+done
 # The page's look comes from the image itself: stylesheets and fonts.
 for f in css/tokens.css:text/css css/base.css:text/css css/app.css:text/css \
          css/fonts/Anton-Regular-latin.woff2:font/woff2 css/fonts/Archivo-Variable-latin-ext.woff2:font/woff2; do
