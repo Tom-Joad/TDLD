@@ -67,6 +67,8 @@ one of them needs a one-time manual step from you:
   cookies back while `cookies.txt` is still the file it started with. (An edited
   `/config/scripts/ytdl.sh` has to call `bash /app/lib/ytdlp.sh <config file>` instead of
   `yt-dlp --config-locations <config file>` for that.)
+  The file holds your YouTube session: at every start the container takes away the permissions of
+  users other than `PUID` and the group `PGID`.
 
 ## Web UI
 

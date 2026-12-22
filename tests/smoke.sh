@@ -60,6 +60,12 @@ for d in config config/lists downloads hotfolder hotfolder/input hotfolder/outpu
     owner=$(stat -c %u:%g "$DIR/$d")
     if [[ $owner == "$PUID:$PGID" ]]; then echo "ok: $d owned by $owner"; else echo "FAILED: $d owned by $owner"; fail=1; fi
 done
+# UMASK=002 also applies to what the init step creates; the cookies are never
+# readable for everyone.
+for want in "lists/channels.list:664" "ytdlpconfig/channels.config:664" "ytdlpconfig/cookies.txt:660"; do
+    got=$(docker exec "$NAME" stat -c %a "/config/${want%:*}")
+    if [[ $got == "${want#*:}" ]]; then echo "ok: ${want%:*} has mode $got"; else echo "FAILED: ${want%:*} has mode $got, not ${want#*:}"; fail=1; fi
+done
 for p in ytdl.sh server.py watch.sh; do
     check docker exec "$NAME" pgrep -u "$PUID" -f "$p"
 done
