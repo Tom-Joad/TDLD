@@ -101,7 +101,8 @@ and `processed/clip (2).mp4`; very long names are shortened to fit.
 A file counts as complete when it hasn't changed for one check and for `SETTLE_SECONDS`. A file
 that ffmpeg can't convert, or whose original can't be moved to `processed`, stays where it is
 with an `ERROR:` line in the log and is only tried again when it changes or the container
-restarts.
+restarts. `HOTFOLDER_IN` and `HOTFOLDER_PROCESSED` must be different folders; otherwise the
+hotfolder stays off, with an `ERROR:` line in the log.
 
 ## Supported architectures
 
