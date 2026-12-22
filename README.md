@@ -72,8 +72,10 @@ one of them needs a one-time manual step from you:
 
 A small web UI is served on port `8083`. Open `http://<host>:8083/` in a browser to start a single
 download with one of the three profiles, edit the three lists (**Save lists** writes straight to
-the `.list` files the download loop reads) and read the last 500 lines of each log. It works on a
-phone as well, and brings its own fonts: the page loads nothing from other servers.
+the `.list` files the download loop reads; a list that was changed elsewhere since you opened the
+page is not overwritten, the page then shows both versions) and read the last 500 lines of each
+log. It works on a phone as well, and brings its own fonts: the page loads nothing from other
+servers.
 
 The web UI has no login. Don't expose it to the internet; put it behind a reverse proxy with
 authentication if you need access from outside your network. It protects itself against web

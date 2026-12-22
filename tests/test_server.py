@@ -12,6 +12,7 @@ import time
 import unittest
 from unittest import mock
 from http.server import ThreadingHTTPServer
+from urllib.parse import urlencode
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SERVER_PY = os.path.join(HERE, "..", "root", "app", "webui", "server.py")
@@ -226,6 +227,18 @@ class WriteListTests(ServerTestCase):
         self.assertEqual(os.stat(path).st_mode & 0o777, 0o664)
 
 
+    def test_a_byte_that_is_not_utf8_is_shown_and_kept(self):
+        path = self.server.list_path("channels")
+        with open(path, "wb") as f:
+            f.write(b"# M\xfcller\nhttps://a\n")
+        shown = self.server.read_list("channels")
+        self.assertEqual(shown, "# M\ufffdller\nhttps://a\n")
+        # Saving the page without editing this list leaves the file alone.
+        self.assertTrue(self.server.write_list("channels", shown, self.server.list_version(shown)))
+        with open(path, "rb") as f:
+            self.assertEqual(f.read(), b"# M\xfcller\nhttps://a\n")
+
+
 class HTTPTestCase(ServerTestCase):
     """A real server on a free port, spoken to over a socket."""
 
@@ -334,6 +347,58 @@ class RequestTests(HTTPTestCase):
             head, body = self.get(port, "/")
         self.assertTrue(head.startswith("HTTP/1.0 500"), head)
         self.assertIn(b"could not show the page", body)
+
+
+class StalePageTests(HTTPTestCase):
+    """The page was opened, then a list changed elsewhere, then the page is saved."""
+
+    def setUp(self):
+        super().setUp()
+        self.server.write_list("channels", "https://a\n")
+        self.server.write_list("playlists", "https://p\n")
+        self.port = self.start(timeout=5)
+        self.form = self.read_form()
+
+    def read_form(self, body=None):
+        body = body or self.get(self.port, "/")[1]
+        form = dict(re.findall(r'<textarea name="(\w+)"[^>]*>\n([^<]*)</textarea>', body.decode()))
+        form.update(re.findall(r'name="(\w+-version)" value="(\w+)"', body.decode()))
+        self.assertEqual(len(form), 6)
+        return form
+
+    def save(self, **changes):
+        return self.post(self.port, "/save", urlencode({**self.form, **changes}).encode())
+
+    def test_an_edited_list_is_saved(self):
+        self.assertTrue(self.save(channels="https://a\r\nhttps://b").startswith(b"HTTP/1.0 303"))
+        self.assertEqual(self.server.read_list("channels"), "https://a\nhttps://b\n")
+
+    def test_a_list_not_edited_on_the_page_keeps_its_new_entries(self):
+        self.server.write_list("playlists", "https://p\nhttps://new\n")
+        self.assertTrue(self.save(channels="https://b").startswith(b"HTTP/1.0 303"))
+        self.assertEqual(self.server.read_list("channels"), "https://b\n")
+        self.assertEqual(self.server.read_list("playlists"), "https://p\nhttps://new\n")
+
+    def test_a_list_edited_on_both_sides_is_not_overwritten(self):
+        self.server.write_list("channels", "https://a\nhttps://new\n")
+        reply = self.save(channels="https://a\r\nhttps://mine", playlists="https://q")
+        self.assertTrue(reply.startswith(b"HTTP/1.0 409"), reply[:40])
+        self.assertEqual(self.server.read_list("channels"), "https://a\nhttps://new\n")
+        self.assertEqual(self.server.read_list("playlists"), "https://q\n")
+        self.assertIn(b"Channels changed since you opened the page", reply)
+        self.assertIn(b"https://new\n</textarea>", reply)
+        # The second save, with both versions in view, goes through.
+        self.form = self.read_form(reply)
+        self.assertEqual(self.form["channels"].split(), ["https://a", "https://mine"])
+        self.assertTrue(self.save(channels="https://mine").startswith(b"HTTP/1.0 303"))
+        self.assertEqual(self.server.read_list("channels"), "https://mine\n")
+
+    def test_a_list_that_is_not_utf8_does_not_break_the_page(self):
+        with open(self.server.list_path("channels"), "wb") as f:
+            f.write(b"# M\xfcller\n")
+        head, body = self.get(self.port, "/")
+        self.assertTrue(head.startswith("HTTP/1.0 200"), head)
+        self.assertIn("# M\ufffdller".encode(), body)
 
 
 class PageTests(HTTPTestCase):

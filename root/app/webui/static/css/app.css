@@ -91,6 +91,10 @@ textarea {
   resize: vertical;
 }
 
+.label.saved {
+  margin-top: var(--space-14);
+}
+
 select option {
   color: var(--ink);
   background: var(--paper-bright);
