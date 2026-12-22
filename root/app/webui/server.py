@@ -33,6 +33,8 @@ LOG_TAIL_BYTES = 1024 * 1024
 MANUAL_LOG_MAX_BYTES = 5 * 1024 * 1024
 # One lock file per profile, shared with the download script (ytdl.sh).
 LOCKS_DIR = os.environ.get("LOCKS_DIR", "/config/locks")
+# Runs yt-dlp on a copy of cookies.txt, shared with the download script.
+YTDLP_SH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib", "ytdlp.sh")
 # A client that stays silent for this long is dropped, so it can't hold a thread.
 REQUEST_TIMEOUT = 30
 
@@ -415,8 +417,7 @@ def start_download(profile, url):
             logfile.flush()
             proc = subprocess.Popen(
                 [
-                    "yt-dlp",
-                    "--config-locations", config_path,
+                    "bash", YTDLP_SH, config_path,
                     "--batch-file", "/dev/null",
                     # Everything after "--" is a URL, never an option.
                     "--",

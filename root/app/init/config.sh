@@ -71,12 +71,17 @@ if [[ ! -f /config/ytdlpconfig/cookies.txt ]]; then
 COOKIES
 fi
 
+# Copies of cookies.txt that a download left behind when the container stopped
+# (see ytdlp.sh).
+rm -rf /tmp/tdld-cookies.*
+
 # The copy is the user's to edit, so it is only replaced while it is still a
 # script an earlier release copied, unchanged. Without that, installations
 # would keep running the old loop forever. When a release changes
 # root/defaults/ytdl.sh, add the sha256 of the version it replaces here.
 OLD_YTDL_SHA256S=(
     a8b90768b428dee03ed8f4c3f00dbcd3a935da7d5ffaf48dd7ed00192d06643e # 2.0.0 to 3.1.1
+    7c82c6c8d6180aa359933f7d238a264a4cffd5ce5fdee1736a57fedbc36a4b14 # 3.2.0 to 3.4.19
 )
 if [[ ! -f /config/scripts/ytdl.sh ]]; then
     cp /defaults/ytdl.sh /config/scripts/ytdl.sh
@@ -87,6 +92,7 @@ elif ! cmp -s /defaults/ytdl.sh /config/scripts/ytdl.sh; then
         log init "/config/scripts/ytdl.sh updated to this version's script"
     else
         log_warn init "/config/scripts/ytdl.sh differs from this version's script (/defaults/ytdl.sh)." \
-            "Without its changes the scheduled run neither logs time stamps nor waits for a manual download"
+            "Without its changes the scheduled run may not log time stamps, wait for a manual download" \
+            "or keep a cookies.txt that is replaced while it runs"
     fi
 fi

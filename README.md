@@ -63,6 +63,10 @@ one of them needs a one-time manual step from you:
   ["Get cookies.txt LOCALLY"](https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc)
   extension) and overwrite `/config/ytdlpconfig/cookies.txt` with the exported file.
   Re-export it whenever YouTube invalidates the session (you'll see the bot-detection error return).
+  You can replace the file at any time: a running download works on a copy and only writes renewed
+  cookies back while `cookies.txt` is still the file it started with. (An edited
+  `/config/scripts/ytdl.sh` has to call `bash /app/lib/ytdlp.sh <config file>` instead of
+  `yt-dlp --config-locations <config file>` for that.)
 
 ## Web UI
 
