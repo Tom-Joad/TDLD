@@ -20,7 +20,7 @@ run_profile() { # name label
     then
         (
             flock 9
-            yt-dlp --config-locations "/config/ytdlpconfig/${name}.config" 2>&1 \
+            bash /app/lib/ytdlp.sh "/config/ytdlpconfig/${name}.config" 2>&1 \
                 | tee "/config/logs/${name}.log" | log_pipe ytdl
         ) 9>"$LOCK_DIR/${name}.lock"
     else

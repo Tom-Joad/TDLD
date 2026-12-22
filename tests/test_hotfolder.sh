@@ -155,4 +155,16 @@ check "long name: original moved" absent "$CASE/in/$long"
 check "long name: shortened name is valid UTF-8" bash -c "ls '$CASE/out' | iconv -f UTF-8 -t UTF-8 >/dev/null"
 check "long name: converted only once" once 'converting '
 
+# 9. The same folder for input and processed: nothing is converted, over and over.
+new_case samefolder
+rmdir "$CASE/done"; ln -s in "$CASE/done"
+echo a > "$CASE/in/loop.mp4"; touch -d '2 days ago' "$CASE/in/loop.mp4"
+SETTLE=1 start_watch
+sleep 5
+check "same folder: the service keeps running" kill -0 "$WATCH_PID"
+stop_watch
+check "same folder: the error is logged" grep -q 'ERROR: HOTFOLDER_IN and HOTFOLDER_PROCESSED' "$CASE/log"
+check "same folder: nothing converted" bash -c "[[ -z \$(ls -A '$CASE/out') ]]"
+check "same folder: the original stays" present "$CASE/in/loop.mp4"
+
 exit $fail

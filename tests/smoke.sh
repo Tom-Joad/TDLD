@@ -14,7 +14,7 @@ PUID=$(id -u); PGID=$(id -g)
 
 # shellcheck disable=SC2317,SC2329 # called by the trap below (code differs by shellcheck version)
 cleanup() {
-    docker rm -f "$NAME" "$NAME-bad" "$NAME-link" "$NAME-mode" >/dev/null 2>&1 || true
+    docker rm -f "$NAME" "$NAME-bad" "$NAME-link" "$NAME-mode" "$NAME-legacy" >/dev/null 2>&1 || true
     # Some files are written as root; remove them through a container.
     docker run --rm --entrypoint sh -v "$DIR:/w" "$IMAGE" -c 'rm -rf /w/*' >/dev/null 2>&1 || true
     rm -rf "$DIR"
@@ -60,6 +60,12 @@ for d in config config/lists downloads hotfolder hotfolder/input hotfolder/outpu
     owner=$(stat -c %u:%g "$DIR/$d")
     if [[ $owner == "$PUID:$PGID" ]]; then echo "ok: $d owned by $owner"; else echo "FAILED: $d owned by $owner"; fail=1; fi
 done
+# UMASK=002 also applies to what the init step creates; the cookies are never
+# readable for everyone.
+for want in "lists/channels.list:664" "ytdlpconfig/channels.config:664" "ytdlpconfig/cookies.txt:660"; do
+    got=$(docker exec "$NAME" stat -c %a "/config/${want%:*}")
+    if [[ $got == "${want#*:}" ]]; then echo "ok: ${want%:*} has mode $got"; else echo "FAILED: ${want%:*} has mode $got, not ${want#*:}"; fail=1; fi
+done
 for p in ytdl.sh server.py watch.sh; do
     check docker exec "$NAME" pgrep -u "$PUID" -f "$p"
 done
@@ -97,6 +103,18 @@ if docker exec "$NAME" curl -s http://127.0.0.1:8083/ | grep -q 'Download runnin
 else
     echo "FAILED: the page doesn't show the running download"; fail=1
 fi
+# The default configs keep the longest title and channel name YouTube allows
+# (100 characters, 3 bytes each in Japanese) within the 255 bytes of a file
+# name, with room for what yt-dlp appends while it downloads.
+info=$(python3 -c 'import json; print(json.dumps(dict(id="abcdefghijk", ext="mp4", url="http://127.0.0.1/v",
+    title="\u6f22" * 100, uploader="\u8a9e" * 100, playlist="\u6b4c" * 150, upload_date="20260101",
+    extractor="x", extractor_key="X", webpage_url="http://127.0.0.1/v")))')
+for profile in audioonly channels playlists; do
+    path=$(docker exec -i --user abc "$NAME" yt-dlp --config-locations "/config/ytdlpconfig/$profile.config" --batch-file /dev/null \
+        --no-check-formats --quiet --simulate --print filename --load-info-json - 2>/dev/null <<<"$info") || true
+    longest=$(python3 -c 'import sys; print(max(len(p.encode()) for p in sys.argv[1].split("/")))' "$path")
+    if [[ $path == *abcdefghijk* ]] && (( longest <= 220 )); then echo "ok: $profile: long names fit"; else echo "FAILED: $profile: long name: $longest bytes ($path)"; fail=1; fi
+done
 # The page's look comes from the image itself: stylesheets and fonts.
 for f in css/tokens.css:text/css css/base.css:text/css css/app.css:text/css \
          css/fonts/Anton-Regular-latin.woff2:font/woff2 css/fonts/Archivo-Variable-latin-ext.woff2:font/woff2; do
@@ -191,20 +209,44 @@ fi
 # A data folder Docker created (root-owned) is handed to abc with the mode
 # UMASK asks for, so the group can delete what the app saves; one that
 # belongs to someone else keeps its owner and its mode. The hotfolder
-# subfolders the init step creates itself get the mode as well.
+# subfolders get the mode as well, whether the init step creates them or
+# Docker did (output, mapped on its own here).
 MODEDIR=$(mktemp -d -p "$DIR")
-mkdir "$MODEDIR/config" "$MODEDIR/downloads" "$MODEDIR/hotfolder"
+mkdir "$MODEDIR/config" "$MODEDIR/downloads" "$MODEDIR/hotfolder" "$MODEDIR/output"
 docker run --rm -v "$MODEDIR:/d" --entrypoint sh "$IMAGE" -c \
-    'chown 0:0 /d/downloads && chmod 755 /d/downloads && chown 12345:12345 /d/hotfolder && chmod 750 /d/hotfolder'
+    'chown 0:0 /d/downloads /d/output && chmod 755 /d/downloads /d/output && chown 12345:12345 /d/hotfolder && chmod 750 /d/hotfolder'
 docker run -d --name "$NAME-mode" -e PUID="$PUID" -e PGID="$PGID" -e UMASK=002 \
     -v "$MODEDIR/config:/config" -v "$MODEDIR/downloads:/downloads" -v "$MODEDIR/hotfolder:/hotfolder" \
+    -v "$MODEDIR/output:/hotfolder/output" \
     "$IMAGE" >/dev/null
 wait_for 60 healthy "$NAME-mode" || true
-for want in "/downloads:$PUID 775" "/hotfolder:12345 750" "/hotfolder/input:$PUID 775"; do
+for want in "/downloads:$PUID 775" "/hotfolder:12345 750" "/hotfolder/input:$PUID 775" "/hotfolder/output:$PUID 775"; do
     path=${want%%:*}; expected=${want#*:}
     got=$(docker exec "$NAME-mode" stat -c '%u %a' "$path")
     if [[ $got == "$expected" ]]; then echo "ok: $path has owner and mode $got"; else echo "FAILED: $path has '$got', not '$expected'"; fail=1; fi
 done
+
+# A migration from 1.x that was cut off after the first list is done again
+# from the start; a finished one never touches the lists again.
+OLDDIR=$(mktemp -d -p "$DIR")
+mkdir -p "$OLDDIR/config/lists" "$OLDDIR/data/config/lists" "$OLDDIR/data/config/ytdlpconfig" "$OLDDIR/data/archives"
+echo 'https://example.com/old' | tee "$OLDDIR/data/config/lists/channels.list" > "$OLDDIR/data/config/lists/playlists.list"
+echo 'youtube abc' > "$OLDDIR/data/archives/channels.archive"
+echo 'https://example.com/old' > "$OLDDIR/config/lists/channels.list"
+touch "$OLDDIR/config/.migrating"
+docker run -d --name "$NAME-legacy" -e PUID="$PUID" -e PGID="$PGID" \
+    -v "$OLDDIR/config:/config" -v "$OLDDIR/data:/app/data" "$IMAGE" >/dev/null
+wait_for 60 healthy "$NAME-legacy" || true
+if grep -q old "$OLDDIR/config/lists/playlists.list" && grep -q abc "$OLDDIR/config/archives/channels.archive" \
+    && [[ ! -e $OLDDIR/config/.migrating ]]; then
+    echo "ok: an interrupted migration is completed"
+else
+    echo "FAILED: an interrupted migration is not completed"; fail=1
+fi
+docker exec --user abc "$NAME-legacy" sh -c 'echo https://example.com/new > /config/lists/channels.list'
+docker restart "$NAME-legacy" >/dev/null
+wait_for 60 healthy "$NAME-legacy" || true
+if grep -q new "$OLDDIR/config/lists/channels.list"; then echo "ok: a finished migration is not repeated"; else echo "FAILED: the migration ran again"; fail=1; fi
 
 if docker logs "$NAME" 2>&1 | grep -E 'Permission denied|No such file|fatal'; then
     echo "FAILED: errors in the log"; fail=1

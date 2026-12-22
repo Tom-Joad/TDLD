@@ -5,6 +5,36 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [3.5.0] - 2026-12-22
+
+### Security
+- `cookies.txt` is no longer readable for every user on the host. Existing
+  files are corrected at the next start.
+
+### Fixed
+- A `cookies.txt` that is replaced while a download is running is no longer
+  overwritten with the old session. An edited `/config/scripts/ytdl.sh` needs
+  one changed line for this; see *Upgrading* in the README.
+- A migration from 1.x that was cut off is done again at the next start,
+  instead of downloading everything anew.
+- The hotfolder no longer converts the same file endlessly when `HOTFOLDER_IN`
+  and `HOTFOLDER_PROCESSED` are the same folder. It stays off with an `ERROR:`
+  line.
+- Hotfolder folders that Docker created as root are handed to `PUID`/`PGID`,
+  so conversions can write there.
+- Files created at start follow `UMASK`.
+- Web UI: saving a page that was opened a while ago no longer removes list
+  entries added in the meantime. A list that changed on both sides is not
+  saved, and the page shows both versions.
+- Web UI: a list with a byte that isn't UTF-8 no longer keeps the page from
+  opening.
+- Log page: overwritten progress lines no longer push errors out of view.
+
+### Changed
+- Default yt-dlp configs, new installations only: long titles and channel
+  names are shortened to fit a file name, and the chat of past livestreams is
+  no longer downloaded. *Upgrading* in the README says how to take this over.
+
 ## [3.4.19] - 2026-12-20
 
 ### Changed
@@ -471,6 +501,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.5.0]: https://github.com/Tom-Joad/TDLD/compare/v3.4.19...v3.5.0
 [3.4.19]: https://github.com/Tom-Joad/TDLD/compare/v3.4.18...v3.4.19
 [3.4.18]: https://github.com/Tom-Joad/TDLD/compare/v3.4.17...v3.4.18
 [3.4.17]: https://github.com/Tom-Joad/TDLD/compare/v3.4.16...v3.4.17

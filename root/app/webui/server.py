@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import contextlib
 import fcntl
+import hashlib
 import ipaddress
 import os
 import re
@@ -26,13 +27,17 @@ LOG_FILES = {
     f"{key}{suffix}.log": (label, kind) for key, label in LISTS.items() for suffix, kind in LOG_KINDS
 }
 LOG_TAIL_LINES = 500
-# How much of the end of a log is read to find those lines.
+# The end of a log is read in blocks of this size until those lines are found,
+# at most LOG_TAIL_MAX_BYTES in all.
 LOG_TAIL_BYTES = 1024 * 1024
+LOG_TAIL_MAX_BYTES = 64 * 1024 * 1024
 # A manual log is moved to <name>.log.1 (replacing the older one) when a new
 # download starts and it has grown past this size.
 MANUAL_LOG_MAX_BYTES = 5 * 1024 * 1024
 # One lock file per profile, shared with the download script (ytdl.sh).
 LOCKS_DIR = os.environ.get("LOCKS_DIR", "/config/locks")
+# Runs yt-dlp on a copy of cookies.txt, shared with the download script.
+YTDLP_SH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib", "ytdlp.sh")
 # A client that stays silent for this long is dropped, so it can't hold a thread.
 REQUEST_TIMEOUT = 30
 
@@ -141,10 +146,23 @@ LOG_PAGE_TEMPLATE = """{head}
 
 FIELD_TEMPLATE = """        <label>
           <span class="label">{label} · <span class="file">{filename}</span></span>
-          <textarea name="{key}" placeholder="One URL per line" spellcheck="false">{content}</textarea>
+          <textarea name="{key}" placeholder="One URL per line" spellcheck="false">
+{content}</textarea>
+          <input type="hidden" name="{key}-version" value="{version}">{saved}
         </label>"""
 
+# Below a list that was not saved, because the file changed in the meantime.
+SAVED_LIST_TEMPLATE = """
+          <span class="label saved">Saved now</span>
+          <textarea readonly aria-label="{label}, saved now" spellcheck="false">
+{content}</textarea>"""
+
 PROFILE_OPTION_TEMPLATE = '<option value="{key}">{label}</option>'
+
+CONFLICT_TEXT = (
+    "{names} changed since you opened the page. Your text is still in the field, the saved list is "
+    "below it: carry over what is missing, then save again."
+)
 
 # What the page says after a redirect: query flag -> (status, word, text).
 REDIRECT_NOTICES = {
@@ -234,18 +252,35 @@ def read_list(key):
     path = list_path(key)
     if not os.path.exists(path):
         return ""
-    with open(path, "r") as f:
+    # A byte that isn't UTF-8 (a comment saved by an old editor) is shown as a
+    # replacement character; it must not keep the page from opening.
+    with open(path, "r", encoding="utf-8", errors="replace") as f:
         return f.read()
+
+
+def list_lines(content):
+    """A list's lines as they are saved: no trailing blanks or blank lines at the end."""
+    lines = [line.rstrip() for line in content.replace("\r\n", "\n").split("\n")]
+    while lines and lines[-1] == "":
+        lines.pop()
+    return lines
+
+
+def list_version(content):
+    """Identifies a list's content, to notice a change since the page was opened."""
+    return hashlib.sha256("\n".join(list_lines(content)).encode("utf-8")).hexdigest()
 
 
 # One lock per list: the server is threaded, and two saves at once must not mix.
 _list_locks = {key: threading.Lock() for key in LISTS}
 
 
-def write_list(key, content):
-    lines = [line.rstrip() for line in content.replace("\r\n", "\n").split("\n")]
-    while lines and lines[-1] == "":
-        lines.pop()
+def write_list(key, content, version=""):
+    """Save a list. False if it changed since the page with this version was opened.
+
+    Without a version (a script such as curl) the list is always written.
+    """
+    lines = list_lines(content)
     path = list_path(key)
     # Write a hidden temporary file next to the list and rename it over the
     # list: the download script and yt-dlp never see an empty or half-written
@@ -254,9 +289,16 @@ def write_list(key, content):
     # (UMASK) decide the mode of a new list.
     tmp = os.path.join(os.path.dirname(path), f".{key}.list.tmp")
     with _list_locks[key]:
+        if version:
+            sent = list_version(content)
+            if sent == version:
+                # Not edited on the page: whatever the file has now stays.
+                return True
+            if list_version(read_list(key)) not in (version, sent):
+                return False
         try:
             fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o666)
-            with os.fdopen(fd, "w") as f:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
                 for line in lines:
                     f.write(line + "\n")
                 f.flush()
@@ -270,6 +312,7 @@ def write_list(key, content):
             # Gone after a successful rename; left over only after a failure.
             with contextlib.suppress(FileNotFoundError):
                 os.unlink(tmp)
+    return True
 
 
 def escape(s):
@@ -328,20 +371,38 @@ def log(message):
     print(stamp(message), flush=True)
 
 
+def drop_overwritten(data):
+    """Each line from its last carriage return on.
+
+    yt-dlp and ffmpeg overwrite their progress line: on a terminal, what
+    stands before the carriage return is gone. One at the very end belongs to
+    the line ending (\\r\\n).
+    """
+    return b"\n".join(line[max(0, line.rfind(b"\r", 0, max(0, len(line) - 1))):] for line in data.split(b"\n"))
+
+
 def read_log_tail(name):
     path = os.path.join(LOGS_DIR, name)
     try:
-        # Only the end of the file is read, however large the log is.
+        # Only the end of the file is read, however large the log is. Without
+        # the overwritten progress, or one download would fill the page and
+        # push the errors before it off.
         with open(path, "rb") as f:
-            size = f.seek(0, os.SEEK_END)
-            f.seek(max(0, size - LOG_TAIL_BYTES))
-            data = f.read()
+            pos = size = f.seek(0, os.SEEK_END)
+            data = b""
+            while pos > 0 and size - pos < LOG_TAIL_MAX_BYTES and data.count(b"\n") <= LOG_TAIL_LINES:
+                step = min(pos, LOG_TAIL_BYTES)
+                pos -= step
+                f.seek(pos)
+                data = drop_overwritten(f.read(step) + data)
     except FileNotFoundError:
         return "(no log yet)"
-    lines = data.decode("utf-8", errors="replace").splitlines(keepends=True)
-    if size > LOG_TAIL_BYTES:
+    lines = [line.removeprefix("\r") for line in data.decode("utf-8", errors="replace").split("\n")]
+    if pos > 0 and len(lines) > 1:
         lines = lines[1:]  # the first line is cut off
-    return "".join(lines[-LOG_TAIL_LINES:])
+    if lines[-1] == "":
+        lines.pop()
+    return "\n".join(lines[-LOG_TAIL_LINES:])
 
 
 # Manual downloads that are running now, by profile.
@@ -415,8 +476,7 @@ def start_download(profile, url):
             logfile.flush()
             proc = subprocess.Popen(
                 [
-                    "yt-dlp",
-                    "--config-locations", config_path,
+                    "bash", YTDLP_SH, config_path,
                     "--batch-file", "/dev/null",
                     # Everything after "--" is a URL, never an option.
                     "--",
@@ -444,7 +504,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header(name, value)
         super().end_headers()
 
-    def _render(self, flags):
+    def _render(self, flags, conflicts=None):
+        """The main page. conflicts: {list: text that was sent but not saved}."""
+        conflicts = conflicts or {}
         notices = [NOTICE_TEMPLATE.format(kind=kind, word=word, text=text)
                    for flag, (kind, word, text) in REDIRECT_NOTICES.items() if flag in flags]
         running = running_profiles()
@@ -452,21 +514,28 @@ class Handler(BaseHTTPRequestHandler):
             names = ", ".join(f"{LISTS[key]} ({kind})" for key, kind in running.items())
             notices.append(NOTICE_TEMPLATE.format(
                 kind="neutral", word="Running", text=f"Download running now: {names}."))
-        fields = "\n".join(
-            FIELD_TEMPLATE.format(
-                label=label, filename=f"{key}.list", key=key, content=escape(read_list(key))
-            )
-            for key, label in LISTS.items()
-        )
+        if conflicts:
+            names = ", ".join(LISTS[key] for key in conflicts)
+            notices.append(NOTICE_TEMPLATE.format(
+                kind="warning", word="Not saved", text=CONFLICT_TEXT.format(names=names)))
+        fields = []
+        for key, label in LISTS.items():
+            content = read_list(key)
+            saved = ""
+            if key in conflicts:
+                saved = SAVED_LIST_TEMPLATE.format(label=label, content=escape(content))
+            fields.append(FIELD_TEMPLATE.format(
+                label=label, filename=f"{key}.list", key=key, content=escape(conflicts.get(key, content)),
+                version=list_version(content), saved=saved))
         return PAGE_TEMPLATE.format(
             head=MAIN_HEAD,
             notices=NOTICES_TEMPLATE.format(notices="\n".join(notices)) if notices else "",
-            fields=fields, profile_options=PROFILE_OPTIONS, log_rows=LOG_ROWS,
+            fields="\n".join(fields), profile_options=PROFILE_OPTIONS, log_rows=LOG_ROWS,
             tail_lines=LOG_TAIL_LINES,
         ).encode("utf-8")
 
-    def _send(self, data, content_type="text/html; charset=utf-8", cache=None):
-        self.send_response(200)
+    def _send(self, data, content_type="text/html; charset=utf-8", cache=None, status=200):
+        self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
         if cache:
@@ -576,9 +645,15 @@ class Handler(BaseHTTPRequestHandler):
             self._fail(what, e)
 
     def _handle_save(self, data):
+        conflicts = {}
         for key in LISTS:
             if key in data:
-                write_list(key, data[key][0])
+                content = data[key][0]
+                if not write_list(key, content, data.get(f"{key}-version", [""])[0]):
+                    conflicts[key] = content
+        if conflicts:
+            self._send(self._render(set(), conflicts), status=409)
+            return
         self.send_response(303)
         self.send_header("Location", "/?saved=1")
         self.end_headers()

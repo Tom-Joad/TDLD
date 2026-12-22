@@ -55,6 +55,16 @@ free_name() { # file name
 
 log hotfolder "checking ${HOTFOLDER_IN} for video files (${VIDEO_EXTENSIONS[*]}) every ${HOTFOLDER_INTERVAL}s, writing mp3s to ${HOTFOLDER_OUT}"
 
+# A finished original moved to the folder it came from would be converted
+# again every round, under a new name each time, until the disk is full.
+# -ef also sees the same folder behind a symlink or a second mapping.
+if [[ $HOTFOLDER_IN -ef $HOTFOLDER_PROCESSED ]]; then
+    log_error hotfolder "HOTFOLDER_IN and HOTFOLDER_PROCESSED are the same folder (${HOTFOLDER_IN})." \
+        "The hotfolder is off until they differ; the downloads are not affected"
+    # Not an exit: s6 would start the service again every second.
+    exec sleep infinity
+fi
+
 shopt -s nullglob nocaseglob
 
 # Conversions are written under a hidden name and renamed when ffmpeg

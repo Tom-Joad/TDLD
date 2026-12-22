@@ -63,13 +63,21 @@ one of them needs a one-time manual step from you:
   ["Get cookies.txt LOCALLY"](https://chromewebstore.google.com/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc)
   extension) and overwrite `/config/ytdlpconfig/cookies.txt` with the exported file.
   Re-export it whenever YouTube invalidates the session (you'll see the bot-detection error return).
+  You can replace the file at any time: a running download works on a copy and only writes renewed
+  cookies back while `cookies.txt` is still the file it started with. (An edited
+  `/config/scripts/ytdl.sh` has to call `bash /app/lib/ytdlp.sh <config file>` instead of
+  `yt-dlp --config-locations <config file>` for that.)
+  The file holds your YouTube session: at every start the container takes away the permissions of
+  users other than `PUID` and the group `PGID`.
 
 ## Web UI
 
 A small web UI is served on port `8083`. Open `http://<host>:8083/` in a browser to start a single
 download with one of the three profiles, edit the three lists (**Save lists** writes straight to
-the `.list` files the download loop reads) and read the last 500 lines of each log. It works on a
-phone as well, and brings its own fonts: the page loads nothing from other servers.
+the `.list` files the download loop reads; a list that was changed elsewhere since you opened the
+page is not overwritten, the page then shows both versions) and read the last 500 lines of each
+log. It works on a phone as well, and brings its own fonts: the page loads nothing from other
+servers.
 
 The web UI has no login. Don't expose it to the internet; put it behind a reverse proxy with
 authentication if you need access from outside your network. It protects itself against web
@@ -101,7 +109,8 @@ and `processed/clip (2).mp4`; very long names are shortened to fit.
 A file counts as complete when it hasn't changed for one check and for `SETTLE_SECONDS`. A file
 that ffmpeg can't convert, or whose original can't be moved to `processed`, stays where it is
 with an `ERROR:` line in the log and is only tried again when it changes or the container
-restarts.
+restarts. `HOTFOLDER_IN` and `HOTFOLDER_PROCESSED` must be different folders; otherwise the
+hotfolder stays off, with an `ERROR:` line in the log.
 
 ## Supported architectures
 
@@ -224,11 +233,26 @@ $ id youruser
 uid=1000(youruser) gid=1000(youruser) groups=1000(youruser)
 ```
 
-`/config` is handed to that user on every start. `/downloads` and `/hotfolder` are only taken
-over when Docker created them (they belong to root), and then get the mode `UMASK` asks for
-(`775` with `UMASK=002`); folders that already belong to someone else keep their owner and mode.
+`/config` is handed to that user on every start. `/downloads`, `/hotfolder` and the three
+hotfolder folders are only taken over when Docker created them (they belong to root), and then
+get the mode `UMASK` asks for (`775` with `UMASK=002`); folders that already belong to someone
+else keep their owner and mode.
 
 ## Upgrading
+
+### yt-dlp configs of an existing installation
+
+The configs in `/config/ytdlpconfig` are yours and are never replaced, so changes to the
+[defaults](root/defaults/ytdlpconfig) only reach new installations. To take these over, edit the
+files by hand; they apply from the next run on:
+
+* `channels.config` and `playlists.config`: replace `--all-subs` with
+  `--sub-langs "all,-live_chat"`. Otherwise the whole chat of a past livestream is downloaded as a
+  subtitle, which can take longer than the video.
+* All three, in the `--output` line: `%(title).120B` instead of `%(title)s` and `%(uploader).50B`
+  instead of `%(uploader)s` in the file name, `%(uploader).200B` or `%(playlist).200B` for the
+  folder. This shortens names to that many bytes. Without it, long Japanese, Chinese or Korean
+  titles exceed the 255 bytes a file name may have, and the video is never downloaded.
 
 ### From 2.x
 
