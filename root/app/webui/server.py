@@ -26,8 +26,10 @@ LOG_FILES = {
     f"{key}{suffix}.log": (label, kind) for key, label in LISTS.items() for suffix, kind in LOG_KINDS
 }
 LOG_TAIL_LINES = 500
-# How much of the end of a log is read to find those lines.
+# The end of a log is read in blocks of this size until those lines are found,
+# at most LOG_TAIL_MAX_BYTES in all.
 LOG_TAIL_BYTES = 1024 * 1024
+LOG_TAIL_MAX_BYTES = 64 * 1024 * 1024
 # A manual log is moved to <name>.log.1 (replacing the older one) when a new
 # download starts and it has grown past this size.
 MANUAL_LOG_MAX_BYTES = 5 * 1024 * 1024
@@ -330,20 +332,38 @@ def log(message):
     print(stamp(message), flush=True)
 
 
+def drop_overwritten(data):
+    """Each line from its last carriage return on.
+
+    yt-dlp and ffmpeg overwrite their progress line: on a terminal, what
+    stands before the carriage return is gone. One at the very end belongs to
+    the line ending (\\r\\n).
+    """
+    return b"\n".join(line[max(0, line.rfind(b"\r", 0, max(0, len(line) - 1))):] for line in data.split(b"\n"))
+
+
 def read_log_tail(name):
     path = os.path.join(LOGS_DIR, name)
     try:
-        # Only the end of the file is read, however large the log is.
+        # Only the end of the file is read, however large the log is. Without
+        # the overwritten progress, or one download would fill the page and
+        # push the errors before it off.
         with open(path, "rb") as f:
-            size = f.seek(0, os.SEEK_END)
-            f.seek(max(0, size - LOG_TAIL_BYTES))
-            data = f.read()
+            pos = size = f.seek(0, os.SEEK_END)
+            data = b""
+            while pos > 0 and size - pos < LOG_TAIL_MAX_BYTES and data.count(b"\n") <= LOG_TAIL_LINES:
+                step = min(pos, LOG_TAIL_BYTES)
+                pos -= step
+                f.seek(pos)
+                data = drop_overwritten(f.read(step) + data)
     except FileNotFoundError:
         return "(no log yet)"
-    lines = data.decode("utf-8", errors="replace").splitlines(keepends=True)
-    if size > LOG_TAIL_BYTES:
+    lines = [line.removeprefix("\r") for line in data.decode("utf-8", errors="replace").split("\n")]
+    if pos > 0 and len(lines) > 1:
         lines = lines[1:]  # the first line is cut off
-    return "".join(lines[-LOG_TAIL_LINES:])
+    if lines[-1] == "":
+        lines.pop()
+    return "\n".join(lines[-LOG_TAIL_LINES:])
 
 
 # Manual downloads that are running now, by profile.

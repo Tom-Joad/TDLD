@@ -56,6 +56,27 @@ class LogTests(ServerTestCase):
         self.assertEqual(len(tail), self.server.LOG_TAIL_LINES)
         self.assertEqual(tail[-1], "line 4999")
 
+    def write_log(self, data):
+        with open(os.path.join(self.logs, "channels.log"), "wb") as f:
+            f.write(data)
+
+    def test_progress_does_not_push_errors_out(self):
+        progress = b"".join(b"\r[download]  %5.1f%% of 1.00GiB" % (i / 1000) for i in range(100000))
+        self.write_log(b"ERROR: first\r\n[download] Destination: x\n" + progress + b"\r[download] 100%\nlast\n")
+        self.assertGreater(len(progress), self.server.LOG_TAIL_BYTES)
+        self.assertEqual(self.server.read_log_tail("channels.log").splitlines(),
+                         ["ERROR: first", "[download] Destination: x", "[download] 100%", "last"])
+
+    def test_running_download_shows_its_latest_progress(self):
+        self.write_log(b"start\n\r[download]  1%\r[download]  2%")
+        self.assertEqual(self.server.read_log_tail("channels.log"), "start\n[download]  2%")
+
+    def test_long_lines_without_a_line_end_are_read_quickly(self):
+        self.write_log(b"x" * (self.server.LOG_TAIL_BYTES * 3))
+        started = time.monotonic()
+        self.server.read_log_tail("channels.log")
+        self.assertLess(time.monotonic() - started, 2)
+
     def test_missing_log(self):
         self.assertEqual(self.server.read_log_tail("channels.log"), "(no log yet)")
 
