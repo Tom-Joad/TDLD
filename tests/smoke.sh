@@ -14,7 +14,7 @@ PUID=$(id -u); PGID=$(id -g)
 
 # shellcheck disable=SC2317,SC2329 # called by the trap below (code differs by shellcheck version)
 cleanup() {
-    docker rm -f "$NAME" "$NAME-bad" "$NAME-link" "$NAME-mode" "$NAME-legacy" >/dev/null 2>&1 || true
+    docker rm -fv "$NAME" "$NAME-bad" "$NAME-link" "$NAME-mode" "$NAME-legacy" >/dev/null 2>&1 || true
     # Some files are written as root; remove them through a container.
     docker run --rm --entrypoint sh -v "$DIR:/w" "$IMAGE" -c 'rm -rf /w/*' >/dev/null 2>&1 || true
     rm -rf "$DIR"
@@ -170,7 +170,7 @@ up() { wait_for 60 healthy "$NAME"; }
 saved() { grep -q 'example.com/a' "$DIR/config/lists/channels.list"; }
 docker restart "$NAME" >/dev/null
 if up && saved; then echo "ok: list kept after a restart"; else echo "FAILED: list after a restart"; fail=1; fi
-docker rm -f "$NAME" >/dev/null
+docker rm -fv "$NAME" >/dev/null
 docker run -d --name "$NAME" -e PUID="$PUID" -e PGID="$PGID" -e UMASK=002 \
     -v "$DIR/config:/config" -v "$DIR/downloads:/downloads" -v "$DIR/hotfolder:/hotfolder" \
     "$IMAGE" >/dev/null
