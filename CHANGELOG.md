@@ -5,6 +5,14 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [3.5.1] - 2026-12-27
+
+### Changed
+- Updated dependencies:
+  - yt-dlp from 2026.12.6 to 2026.12.12
+  - urllib3 from 2.8.0 to 2.8.1
+  - linuxserver/baseimage-alpine from `75fb495` to `3f24289`
+
 ## [3.5.0] - 2026-12-22
 
 ### Security
@@ -501,6 +509,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.5.1]: https://github.com/Tom-Joad/TDLD/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/Tom-Joad/TDLD/compare/v3.4.19...v3.5.0
 [3.4.19]: https://github.com/Tom-Joad/TDLD/compare/v3.4.18...v3.4.19
 [3.4.18]: https://github.com/Tom-Joad/TDLD/compare/v3.4.17...v3.4.18
