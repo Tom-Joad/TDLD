@@ -5,6 +5,12 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [3.5.2] - 2026-12-30
+
+### Changed
+- Updated distribution packages, picked up by rebuilding the image:
+  - `musl` 1.2.6-r9
+
 ## [3.5.1] - 2026-12-27
 
 ### Changed
@@ -509,6 +515,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.5.2]: https://github.com/Tom-Joad/TDLD/compare/v3.5.1...v3.5.2
 [3.5.1]: https://github.com/Tom-Joad/TDLD/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/Tom-Joad/TDLD/compare/v3.4.19...v3.5.0
 [3.4.19]: https://github.com/Tom-Joad/TDLD/compare/v3.4.18...v3.4.19
