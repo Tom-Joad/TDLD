@@ -2,7 +2,7 @@
 # linuxserver.io's Alpine base: s6-overlay, PUID/PGID/UMASK/TZ, the abc
 # user and docker mods, as in every linuxserver.io container.
 # Pinned by digest (a multi-arch index); Dependabot proposes new digests.
-FROM ghcr.io/linuxserver/baseimage-alpine:3.25@sha256:3f24289803ab07ed1a6326031e1580dd8ee3770b0f4731d3b75e3549805202fa
+FROM ghcr.io/linuxserver/baseimage-alpine:3.25@sha256:3f1d597150299705ef72686fc43af871f5116b17d24ab1a649fcd55b1f3b6649
 
 # VERSION and BUILD_DATE are passed in by the build workflow.
 ARG BUILD_DATE
