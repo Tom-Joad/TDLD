@@ -5,6 +5,16 @@ All notable changes to this project are listed here. Versions follow
 upgrading (a renamed or removed setting, a different folder layout) only
 comes with a new major version.
 
+## [3.5.3] - 2027-01-02
+
+### Changed
+- Updated dependencies:
+  - linuxserver/baseimage-alpine from `3f24289` to `3f1d597`
+
+### Security
+- Security updates of the distribution packages, picked up by rebuilding the image:
+  - `sqlite-libs` 3.54.1-r2 (CVE-2026-154739, CVE-2026-154740)
+
 ## [3.5.2] - 2026-12-30
 
 ### Changed
@@ -515,6 +525,7 @@ upgrading**, see "Upgrading from 1.x" in the README.
 ## 07.05.2022
 - Initial release.
 
+[3.5.3]: https://github.com/Tom-Joad/TDLD/compare/v3.5.2...v3.5.3
 [3.5.2]: https://github.com/Tom-Joad/TDLD/compare/v3.5.1...v3.5.2
 [3.5.1]: https://github.com/Tom-Joad/TDLD/compare/v3.5.0...v3.5.1
 [3.5.0]: https://github.com/Tom-Joad/TDLD/compare/v3.4.19...v3.5.0
